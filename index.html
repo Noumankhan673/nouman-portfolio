@@ -24,11 +24,16 @@
   --accent-soft: rgba(229, 169, 60, 0.12);
 }
 
-* {
+*, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   scroll-behavior: smooth;
+}
+
+html {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -36,8 +41,13 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
+}
+
+main, section, header, footer, article, aside, div {
+  min-width: 0;
 }
 
 h1, h2, h3, .brand {
@@ -58,7 +68,7 @@ h1, h2, h3, .brand {
   align-items: center;
   justify-content: space-between;
   padding: 18px 6%;
-  background: rgba(11, 12, 16, 0.86);
+  background: rgba(11, 12, 16, 0.9);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
@@ -101,10 +111,11 @@ h1, h2, h3, .brand {
 /* HERO */
 .hero {
   max-width: 1240px;
+  width: 100%;
   margin: 0 auto;
   padding: 76px 6% 68px;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
   gap: 56px;
   align-items: end;
   border-bottom: 1px solid var(--line);
@@ -217,6 +228,7 @@ h1, h2, h3, .brand {
 /* SECTIONS */
 .section {
   max-width: 1240px;
+  width: 100%;
   margin: 0 auto;
   padding: 76px 6%;
   border-bottom: 1px solid var(--line);
@@ -274,6 +286,7 @@ h1, h2, h3, .brand {
 
 .meta-label {
   color: var(--muted);
+  flex-shrink: 0;
 }
 
 .meta-val {
@@ -311,7 +324,7 @@ h1, h2, h3, .brand {
 
 .cert-item {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1.5fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   gap: 24px;
   align-items: center;
   padding: 26px 0;
@@ -348,7 +361,7 @@ h1, h2, h3, .brand {
 .cert-meta-line {
   font-size: 0.76rem;
   color: #7c8291;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .cert-actions {
@@ -433,6 +446,7 @@ h1, h2, h3, .brand {
 /* CONTACT & FORM */
 .contact-section {
   max-width: 1240px;
+  width: 100%;
   margin: 0 auto;
   padding: 76px 6%;
   display: grid;
@@ -459,7 +473,7 @@ h1, h2, h3, .brand {
   text-decoration: none;
   border-bottom: 1px solid rgba(229, 169, 60, 0.4);
   padding-bottom: 2px;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .direct-email:hover {
@@ -497,6 +511,7 @@ h1, h2, h3, .brand {
 .field input,
 .field textarea {
   width: 100%;
+  max-width: 100%;
   padding: 11px 13px;
   font-family: inherit;
   font-size: 0.9rem;
@@ -541,6 +556,7 @@ h1, h2, h3, .brand {
 
 footer {
   max-width: 1240px;
+  width: 100%;
   margin: 0 auto;
   padding: 24px 6% 40px;
   display: flex;
@@ -622,7 +638,7 @@ footer {
   margin-top: 6px;
   font-size: 0.75rem;
   color: var(--accent);
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .modal-frame {
@@ -649,7 +665,7 @@ footer {
 
 @media (max-width: 860px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     padding-top: 48px;
   }
@@ -661,11 +677,11 @@ footer {
   .about-grid,
   .projects-grid,
   .contact-section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cert-item {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
@@ -688,7 +704,7 @@ footer {
   }
 
   .form-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .modal-frame {
@@ -940,6 +956,7 @@ footer {
       method="POST">
       <input type="hidden" name="_subject" value="New message from Nouman Khan Portfolio">
       <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
       <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
       <div class="form-row">
@@ -1047,20 +1064,34 @@ contactForm.addEventListener('submit', async function (e) {
   try {
     const res = await fetch('https://formsubmit.co/ajax/nomanali3637pakistan@gmail.com', {
       method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: new FormData(contactForm)
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        name: document.getElementById('senderName').value.trim(),
+        email: document.getElementById('senderEmail').value.trim(),
+        contact_info: document.getElementById('senderContact').value.trim(),
+        message: document.getElementById('senderMessage').value.trim(),
+        _subject: 'New message from Nouman Khan Portfolio',
+        _template: 'table',
+        _captcha: 'false'
+      })
     });
 
-    if (res.ok) {
+    const data = await res.json().catch(() => ({}));
+
+    if (res.ok && data.success !== 'false') {
       contactForm.reset();
       formStatus.className = 'form-status ok';
       formStatus.textContent = 'Message sent successfully.';
     } else {
-      throw new Error('Request failed');
+      throw new Error(data.message || 'Request failed');
     }
   } catch (err) {
     formStatus.className = 'form-status err';
-    formStatus.textContent = 'Could not send right now. Please try again.';
+    formStatus.textContent = 'AJAX blocked — submitting directly...';
+    contactForm.submit();
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Send Message';
