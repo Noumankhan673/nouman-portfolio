@@ -59,6 +59,124 @@ h1, h2, h3, .brand {
   font-family: 'JetBrains Mono', monospace;
 }
 
+/* AUTH GATE SCREEN (OPENS FIRST) */
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: radial-gradient(circle at top right, rgba(229, 169, 60, 0.08), transparent 45%), var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.auth-gate.hidden {
+  display: none;
+}
+
+.auth-card {
+  width: min(100%, 430px);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 32px 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.auth-header {
+  margin-bottom: 22px;
+}
+
+.auth-header .eyebrow {
+  margin-bottom: 8px;
+}
+
+.auth-header h2 {
+  font-size: 1.65rem;
+  margin-bottom: 6px;
+}
+
+.auth-header p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px;
+  margin-bottom: 22px;
+}
+
+.auth-tab {
+  padding: 9px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-tab.active {
+  background: var(--surface-2);
+  color: var(--accent);
+  border: 1px solid var(--line-strong);
+}
+
+.auth-form {
+  display: grid;
+  gap: 15px;
+}
+
+.auth-form.hidden {
+  display: none;
+}
+
+.pin-input {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.4rem !important;
+  letter-spacing: 0.45em;
+  font-weight: 600;
+}
+
+.auth-msg {
+  font-size: 0.82rem;
+  min-height: 20px;
+  color: var(--muted);
+}
+
+.auth-msg.ok {
+  color: var(--accent);
+}
+
+.auth-msg.err {
+  color: #f87171;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+  justify-self: start;
+}
+
+.link-btn:hover {
+  color: var(--ink);
+}
+
 /* TOPBAR */
 .topbar {
   position: sticky;
@@ -93,7 +211,7 @@ h1, h2, h3, .brand {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
 }
 
 .nav-links a {
@@ -106,6 +224,23 @@ h1, h2, h3, .brand {
 
 .nav-links a:hover {
   color: var(--ink);
+}
+
+.logout-btn {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(229, 169, 60, 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
 }
 
 /* HERO */
@@ -178,6 +313,10 @@ h1, h2, h3, .brand {
 .btn-primary:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+.btn-full {
+  width: 100%;
 }
 
 .btn-ghost {
@@ -698,7 +837,7 @@ footer {
   }
 
   .nav-links {
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
     justify-content: center;
   }
@@ -716,6 +855,66 @@ footer {
 
 <body>
 
+<!-- ================= AUTHENTICATION GATE (OPENS FIRST) ================= -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="eyebrow">NK // PORTAL ACCESS</div>
+      <h2 id="authTitle">Welcome Back</h2>
+      <p id="authSubtitle">Portfolio dekhne ke liye Sign In karein ya naya account banayein.</p>
+    </div>
+
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+      <button type="button" class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- 1. SIGN IN FORM -->
+    <form id="loginForm" class="auth-form">
+      <div class="field">
+        <label for="loginEmail">Email Address</label>
+        <input id="loginEmail" type="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="••••••••" required>
+      </div>
+      <div id="loginMsg" class="auth-msg"></div>
+      <button type="submit" id="loginBtn" class="btn-primary btn-full">Sign In</button>
+    </form>
+
+    <!-- 2. SIGN UP FORM (STEP 1: DETAILS & SEND PIN) -->
+    <form id="signupForm" class="auth-form hidden">
+      <div class="field">
+        <label for="regName">Full Name</label>
+        <input id="regName" type="text" placeholder="Your full name" required>
+      </div>
+      <div class="field">
+        <label for="regEmail">Email Address</label>
+        <input id="regEmail" type="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="regPass">Create Password</label>
+        <input id="regPass" type="password" placeholder="Minimum 4 characters" minlength="4" required>
+      </div>
+      <div id="signupMsg" class="auth-msg"></div>
+      <button type="submit" id="sendPinBtn" class="btn-primary btn-full">Send 4-Digit Verification PIN</button>
+    </form>
+
+    <!-- 3. OTP VERIFICATION FORM (STEP 2: ENTER 4-DIGIT PIN) -->
+    <form id="otpForm" class="auth-form hidden">
+      <div class="field">
+        <label for="otpInput">Enter 4-Digit Email PIN</label>
+        <input id="otpInput" class="pin-input" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" required>
+      </div>
+      <div id="otpMsg" class="auth-msg"></div>
+      <button type="submit" id="verifyPinBtn" class="btn-primary btn-full">Verify &amp; Complete Registration</button>
+      <button type="button" class="link-btn" onclick="backToSignup()">&larr; Email tabdeel karein</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= PORTFOLIO CONTENT ================= -->
 <header class="topbar">
   <a href="#top" class="brand">
     <span class="brand-dot"></span>
@@ -728,6 +927,7 @@ footer {
     <a href="#certifications">Certifications</a>
     <a href="#projects">Projects</a>
     <a href="#contact">Contact</a>
+    <button type="button" class="logout-btn" onclick="logoutUser()">Logout</button>
   </nav>
 </header>
 
@@ -1011,6 +1211,197 @@ footer {
 <script>
 const SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwQcycJAXYzuwehPFszEgv_UnXXpQEmIHk2ZBf-8wQJg-rI9fAvO8PJc20LL9xBd7Z9/exec';
 
+/* ================= AUTHENTICATION LOGIC ================= */
+const authGate = document.getElementById('authGate');
+const loginForm = document.getElementById('loginForm');
+const signupForm = document.getElementById('signupForm');
+const otpForm = document.getElementById('otpForm');
+const authTabs = document.getElementById('authTabs');
+
+let pendingUser = { name: '', email: '', password: '' };
+
+// Check if already logged in
+function checkAuthSession() {
+  const savedUser = localStorage.getItem('nk_portfolio_user');
+  if (savedUser) {
+    authGate.classList.add('hidden');
+    document.body.style.overflow = '';
+    const userObj = JSON.parse(savedUser);
+    if (userObj.name) document.getElementById('senderName').value = userObj.name;
+    if (userObj.email) document.getElementById('senderEmail').value = userObj.email;
+  } else {
+    authGate.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+}
+checkAuthSession();
+
+function switchAuthTab(tab) {
+  document.getElementById('loginMsg').textContent = '';
+  document.getElementById('signupMsg').textContent = '';
+  document.getElementById('otpMsg').textContent = '';
+  authTabs.style.display = 'grid';
+  otpForm.classList.add('hidden');
+
+  if (tab === 'login') {
+    document.getElementById('tabLogin').classList.add('active');
+    document.getElementById('tabSignup').classList.remove('active');
+    loginForm.classList.remove('hidden');
+    signupForm.classList.add('hidden');
+    document.getElementById('authTitle').textContent = 'Welcome Back';
+    document.getElementById('authSubtitle').textContent = 'Portfolio dekhne ke liye Sign In karein ya naya account banayein.';
+  } else {
+    document.getElementById('tabSignup').classList.add('active');
+    document.getElementById('tabLogin').classList.remove('active');
+    signupForm.classList.remove('hidden');
+    loginForm.classList.add('hidden');
+    document.getElementById('authTitle').textContent = 'Create Account';
+    document.getElementById('authSubtitle').textContent = 'Email verification ke baad aapki registration save ho jayegi.';
+  }
+}
+
+function backToSignup() {
+  switchAuthTab('signup');
+}
+
+function unlockPortfolio(user) {
+  localStorage.setItem('nk_portfolio_user', JSON.stringify(user));
+  checkAuthSession();
+}
+
+function logoutUser() {
+  localStorage.removeItem('nk_portfolio_user');
+  loginForm.reset();
+  signupForm.reset();
+  otpForm.reset();
+  switchAuthTab('login');
+  checkAuthSession();
+}
+
+// Helper for Apps Script POST requests
+async function callBackend(payload) {
+  const res = await fetch(SHEET_WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+
+// 1. Handle Sign In
+loginForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const msg = document.getElementById('loginMsg');
+  btn.disabled = true;
+  btn.textContent = 'Checking...';
+  msg.className = 'auth-msg';
+  msg.textContent = '';
+
+  try {
+    const result = await callBackend({
+      action: 'login',
+      email: document.getElementById('loginEmail').value.trim(),
+      password: document.getElementById('loginPass').value.trim()
+    });
+
+    if (result.status === 'ok') {
+      msg.className = 'auth-msg ok';
+      msg.textContent = result.message;
+      setTimeout(() => unlockPortfolio(result.user), 500);
+    } else {
+      msg.className = 'auth-msg err';
+      msg.textContent = result.message || 'Sign In failed.';
+    }
+  } catch (err) {
+    msg.className = 'auth-msg err';
+    msg.textContent = 'Server connection error. Dubara koshish karein.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign In';
+  }
+});
+
+// 2. Handle Sign Up -> Send 4-Digit PIN
+signupForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const btn = document.getElementById('sendPinBtn');
+  const msg = document.getElementById('signupMsg');
+  btn.disabled = true;
+  btn.textContent = 'Sending 4-Digit PIN...';
+  msg.className = 'auth-msg';
+  msg.textContent = '';
+
+  pendingUser = {
+    name: document.getElementById('regName').value.trim(),
+    email: document.getElementById('regEmail').value.trim(),
+    password: document.getElementById('regPass').value.trim()
+  };
+
+  try {
+    const result = await callBackend({
+      action: 'send_otp',
+      name: pendingUser.name,
+      email: pendingUser.email
+    });
+
+    if (result.status === 'ok') {
+      signupForm.classList.add('hidden');
+      authTabs.style.display = 'none';
+      otpForm.classList.remove('hidden');
+      document.getElementById('authTitle').textContent = 'Verify Email';
+      document.getElementById('authSubtitle').textContent = `${pendingUser.email} par 4-digit PIN bhej diya gaya hai.`;
+      document.getElementById('otpInput').focus();
+    } else {
+      msg.className = 'auth-msg err';
+      msg.textContent = result.message || 'PIN nahi bheja ja saka.';
+    }
+  } catch (err) {
+    msg.className = 'auth-msg err';
+    msg.textContent = 'Server connection error. Dubara koshish karein.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send 4-Digit Verification PIN';
+  }
+});
+
+// 3. Handle Verify 4-Digit PIN & Save to Google Sheets
+otpForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const btn = document.getElementById('verifyPinBtn');
+  const msg = document.getElementById('otpMsg');
+  btn.disabled = true;
+  btn.textContent = 'Verifying & Saving...';
+  msg.className = 'auth-msg';
+  msg.textContent = '';
+
+  try {
+    const result = await callBackend({
+      action: 'verify_signup',
+      name: pendingUser.name,
+      email: pendingUser.email,
+      password: pendingUser.password,
+      pin: document.getElementById('otpInput').value.trim()
+    });
+
+    if (result.status === 'ok') {
+      msg.className = 'auth-msg ok';
+      msg.textContent = 'Verified! Portfolio khul raha hai...';
+      setTimeout(() => unlockPortfolio(result.user), 600);
+    } else {
+      msg.className = 'auth-msg err';
+      msg.textContent = result.message || 'Ghalat PIN!';
+    }
+  } catch (err) {
+    msg.className = 'auth-msg err';
+    msg.textContent = 'Verification mein masla aaya. Dubara try karein.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Verify & Complete Registration';
+  }
+});
+
+/* ================= EXISTING PORTFOLIO SCRIPTS ================= */
 function openCertModal(title, summary, serial, fileUrl, fileName) {
   document.getElementById('modalHeading').textContent = title;
   document.getElementById('modalSummary').textContent = summary;
@@ -1056,6 +1447,7 @@ contactForm.addEventListener('submit', async function (e) {
   formStatus.textContent = '';
 
   const payload = {
+    action: 'contact',
     name: document.getElementById('senderName').value.trim(),
     email: document.getElementById('senderEmail').value.trim(),
     contact_info: document.getElementById('senderContact').value.trim(),
